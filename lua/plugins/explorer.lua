@@ -82,6 +82,43 @@ Snacks.util.set_hl { SnacksPickerGitStatusStaged = 'Added' }
 vim.keymap.set('n', '<leader>e', function() Snacks.explorer() end, { desc = 'Toggle file [E]xplorer' })
 vim.keymap.set('n', '<leader>ui', function() Snacks.image.hover() end, { desc = 'Preview [I]mage under cursor' })
 
+-- Snacks only watches folders that are expanded and visible, and a watch dies
+-- if its folder is deleted and recreated, so files written by another tool
+-- can be missed. Re-read the whole tree whenever attention comes back to it:
+-- on returning to Neovim, on leaving a terminal window, and on entering the
+-- tree itself.
+local refresh_timer = assert(vim.uv.new_timer())
+local function refresh_explorer()
+  refresh_timer:start(100, 0, vim.schedule_wrap(function()
+    local pickers = Snacks.picker.get { source = 'explorer', tab = false }
+    if #pickers == 0 then return end
+    local watch = require 'snacks.explorer.watch'
+    watch.abort()
+    for _, picker in ipairs(pickers) do
+      if not picker.closed then
+        require('snacks.explorer.tree'):refresh(picker:cwd())
+        require('snacks.explorer.actions').update(picker, { refresh = true })
+      end
+    end
+    watch.watch()
+  end))
+end
+
+local refresh_group = vim.api.nvim_create_augroup('explorer-refresh', { clear = true })
+vim.api.nvim_create_autocmd('FocusGained', { group = refresh_group, callback = refresh_explorer })
+vim.api.nvim_create_autocmd('WinLeave', {
+  group = refresh_group,
+  callback = function()
+    if vim.bo.buftype == 'terminal' then refresh_explorer() end
+  end,
+})
+vim.api.nvim_create_autocmd('WinEnter', {
+  group = refresh_group,
+  callback = function()
+    if vim.bo.filetype == 'snacks_picker_list' then refresh_explorer() end
+  end,
+})
+
 local explorer_workspace = vim.fn.stdpath('cache') .. '/snacks-explorer-workspace'
 local function replace_explorer(cwd)
   local current = Snacks.picker.get({ source = 'explorer' })[1]
