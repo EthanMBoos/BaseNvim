@@ -29,12 +29,10 @@ fzf.setup {
   files = {
     cmd = rg_files,
     formatter = 'path.filename_first',
-    path_shorten = 1,
   },
   grep = {
     rg_opts = rg_grep,
     formatter = 'path.filename_first',
-    path_shorten = 1,
   },
 }
 fzf.register_ui_select()
