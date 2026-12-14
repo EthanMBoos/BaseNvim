@@ -22,7 +22,6 @@ vim.api.nvim_create_autocmd('PackChanged', {
 -- exact working revisions are recorded in the committed native lockfile.
 vim.pack.add({
   gh('nvim-lua/plenary.nvim'),
-  gh('MunifTanjim/nui.nvim'),
   gh('nvim-mini/mini.nvim'),
 
   gh('navarasu/onedark.nvim'),
@@ -35,7 +34,6 @@ vim.pack.add({
   gh('MagicDuck/grug-far.nvim'),
   gh('NMAC427/guess-indent.nvim'),
   gh('dlyongemallo/diffview.nvim'),
-  gh('harrisoncramer/gitlab.nvim'),
   gh('lewis6991/gitsigns.nvim'),
   gh('folke/which-key.nvim'),
   gh('folke/todo-comments.nvim'),

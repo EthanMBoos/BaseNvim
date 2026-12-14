@@ -7,7 +7,7 @@ require('onedark').setup {
 require('onedark').load()
 
 -- Use mini.icons everywhere, including plugins that still request the
--- nvim-web-devicons API (Bufferline and GitLab.nvim).
+-- nvim-web-devicons API (Bufferline).
 local mini_icons = require 'mini.icons'
 mini_icons.setup { style = 'glyph' }
 mini_icons.mock_nvim_web_devicons()
